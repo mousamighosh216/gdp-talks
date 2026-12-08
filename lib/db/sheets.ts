@@ -3,6 +3,7 @@ import type { ReferralSource } from '../registration/registration';
 
 const SHEET_TAB = 'Registrations';
 const SHEET_TAB_EVENT = 'Event';
+const SHEET_EMPLOYEE = 'Professionalism';
 
 function getSheetsClient() {
   const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
@@ -131,6 +132,68 @@ export async function appendTalksRegistration(
   await sheets.spreadsheets.values.append({
     spreadsheetId: sheetId,
     range: `${SHEET_TAB_EVENT}!A:J`,
+    valueInputOption: 'RAW', // stored exactly as sent; "=1+1" stays text
+    insertDataOption: 'INSERT_ROWS',
+    requestBody: { values: [row] },
+  });
+  return { ok: true };
+}
+
+// -------------------------------------------------------------------------------------------------------------
+//                                         EMPLOYEE REGISTRATION
+// -------------------------------------------------------------------------------------------------------------
+export type EmpResult =
+  | { ok: true }
+  | { ok: false; duplicate: 'reference' | 'teamName' | `members.${number}.email` };
+
+export async function appendEmpRegistration(
+  reference: string,
+  v: {
+    teamName: string;
+    company: string;
+    referralSource: ReferralSource;
+    members: { name: string; email: string; phone: string }[];
+  }
+): Promise<EmpResult> {
+  const client = getSheetsClient();
+  if (!client) throw new Error('Google Sheets is not configured');
+  const { sheets, sheetId } = client;
+
+  // 1. One read: references (B), team names (C), and the three email columns (G, J, M)
+  const read = await sheets.spreadsheets.values.batchGet({
+    spreadsheetId: sheetId,
+    ranges: [
+      `${SHEET_EMPLOYEE}!B2:B`,
+      `${SHEET_EMPLOYEE}!C2:C`,
+      `${SHEET_EMPLOYEE}!G2:G`,
+      `${SHEET_EMPLOYEE}!J2:J`,
+      `${SHEET_EMPLOYEE}!M2:M`,
+    ],
+  });
+  const [references, teams, ...emailCols] = (read.data.valueRanges ?? []).map((r) =>
+    (r.values ?? []).flat().map(plain)
+  );
+  if (references?.includes(plain(reference))) return { ok: false, duplicate: 'reference' };
+  if (teams?.includes(plain(v.teamName))) return { ok: false, duplicate: 'teamName' };
+  const taken = new Set(emailCols.flat());
+  for (let i = 0; i < v.members.length; i++) {
+    if (taken.has(plain(v.members[i].email))) {
+      return { ok: false, duplicate: `members.${i}.email` };
+    }
+  }
+
+  // 2. One write: a single row, columns A to P
+  const row: string[] = [new Date().toISOString(), reference, v.teamName, v.company, String(v.members.length)];
+  for (let i = 0; i < 3; i++) {
+    const m = v.members[i];
+    row.push(m?.name ?? '', m?.email ?? '', m ? `+91${m.phone}` : '');
+  }
+  row.push('Yes');
+  row.push(v.referralSource);
+
+  await sheets.spreadsheets.values.append({
+    spreadsheetId: sheetId,
+    range: `${SHEET_EMPLOYEE}!A:P`,
     valueInputOption: 'RAW', // stored exactly as sent; "=1+1" stays text
     insertDataOption: 'INSERT_ROWS',
     requestBody: { values: [row] },
