@@ -25,7 +25,7 @@ import {
 const inputClass =
   'w-full rounded-xl border-2 bg-white px-4 py-3 text-navy-950 placeholder:text-navy-950/40 focus:border-navy-700 focus:outline-none focus:ring-4 focus:ring-gold-400/40';
 
-const card = 'rounded-3xl border-2 border-navy-950/15 bg-white/60 p-5 sm:p-7';
+const card = 'w-full min-w-0 rounded-3xl border-2 border-navy-950/15 bg-white/60 p-5 sm:p-7';
 
 const EMPTY_MEMBER: MemberInput = { name: '', email: '', phone: '' };
 
@@ -360,7 +360,7 @@ export default function RegisterForm() {
         <fieldset>
           <legend className="font-heading text-sm font-semibold text-navy-950">Team size</legend>
           <div
-            className="mt-2 inline-flex rounded-full border-2 border-navy-950/20 bg-white p-1"
+            className="mt-2 flex w-full rounded-full border-2 border-navy-950/20 bg-white p-1"
             role="radiogroup"
             aria-label="Team size"
           >
@@ -371,7 +371,7 @@ export default function RegisterForm() {
                 role="radio"
                 aria-checked={count === n}
                 onClick={() => setCount(n)}
-                className={`rounded-full px-5 py-2 font-heading text-sm font-semibold transition ${
+                className={`min-w-0 flex-1 rounded-full px-2 py-2 text-center font-heading text-sm font-semibold leading-tight transition ${
                   count === n ? 'bg-navy-950 text-cream' : 'text-navy-950 hover:bg-navy-950/5'
                 }`}
               >
