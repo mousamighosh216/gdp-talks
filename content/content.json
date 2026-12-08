@@ -5,9 +5,9 @@
       "title": "Registration",
       "summary": "Registration is open to all students. Book your spot now.",
       "details": [
-        "Fill all the required details in the registration form",
-        "Add your college and team details",
-        "Submit your registration"
+        "Fill all the required details",
+        "Submit your registration",
+        "Join the community space"
       ],
       "action": "register"
     },
@@ -16,7 +16,7 @@
       "title": "Onboarding",
       "summary": "Meet the community, understand the rules and get your tools ready before the first problem statements go live.",
       "details": [
-        "Join the community space and meet your mentors",
+        "Meet your mentors",
         "Walk through the schedule, rules and judging criteria",
         "Set up your repositories and learn the deployment basics"
       ],
