@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, Rocket, ListChecks, UserPlus, type LucideIcon, ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { Check, Rocket, ListChecks, UserPlus, type LucideIcon, ChevronDown } from 'lucide-react';
 import FloatingBackdrop from './FloatingBackdrop';
 import type { JourneyStep } from '@/lib/types';
 
@@ -103,6 +104,7 @@ function useTrackProgress(ref: React.RefObject<HTMLElement | null>, enabled: boo
 function StepCard({ step, index }: { step: JourneyStep; index: number }) {
   const Icon = ICONS[index] ?? Rocket;
   const headingId = `journey-step-${step.order}`;
+  const [registerOpen, setRegisterOpen] = useState(false);
 
   return (
     <article
@@ -143,13 +145,67 @@ function StepCard({ step, index }: { step: JourneyStep; index: number }) {
       {/* Bottom Action CTA Slot (fixed height keeps cards aligned) */}
       <footer className="pt-2">
         {step.action === 'register' ? (
-          <a
-            href="/register"
-            className="inline-flex items-center gap-2.5 rounded-full bg-navy-950 px-7 py-3 font-heading text-sm font-semibold text-cream shadow-md transition hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400"
+          <div
+            className="relative w-fit"
+            onBlur={(event) => {
+              if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) {
+                setRegisterOpen(false);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setRegisterOpen(false);
+            }}
           >
-            Register now
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+            <button
+              type="button"
+              aria-expanded={registerOpen}
+              aria-haspopup="menu"
+              aria-controls={`journey-register-menu-${step.order}`}
+              onClick={() => setRegisterOpen((isOpen) => !isOpen)}
+              className="inline-flex min-h-11 items-center justify-center gap-2.5 rounded-full bg-navy-950 px-6 py-3 font-heading text-sm font-semibold text-cream shadow-md transition-colors hover:bg-navy-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 sm:px-7"
+            >
+              Register now
+              <ChevronDown
+                size={16}
+                aria-hidden="true"
+                className={`transition-transform duration-200 ${registerOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            <ul
+              id={`journey-register-menu-${step.order}`}
+              role="menu"
+              aria-label="Registration options"
+              aria-hidden={!registerOpen}
+              className={`absolute bottom-full left-0 mb-2 w-[calc(100vw-4rem)] max-w-48 origin-bottom-left overflow-hidden rounded-xl border border-navy-950/10 bg-cream p-2 shadow-xl transition duration-200 ease-out ${
+                registerOpen
+                  ? 'translate-y-0 scale-100 opacity-100'
+                  : 'pointer-events-none translate-y-2 scale-95 opacity-0'
+              }`}
+            >
+              <li role="none">
+                <Link
+                  href="/registration"
+                  role="menuitem"
+                  tabIndex={registerOpen ? 0 : -1}
+                  onClick={() => setRegisterOpen(false)}
+                  className="block rounded-lg px-4 py-3 font-heading text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-200 focus-visible:bg-gold-200"
+                >
+                  PROFESSIONAL
+                </Link>
+              </li>
+              <li role="none">
+                <Link
+                  href="/register"
+                  role="menuitem"
+                  tabIndex={registerOpen ? 0 : -1}
+                  onClick={() => setRegisterOpen(false)}
+                  className="block rounded-lg px-4 py-3 font-heading text-sm font-semibold text-navy-950 transition-colors hover:bg-gold-200 focus-visible:bg-gold-200"
+                >
+                  STUDENT
+                </Link>
+              </li>
+            </ul>
+          </div>
         ) : (
           <div className="h-11" aria-hidden="true" />
         )}
